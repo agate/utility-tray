@@ -27,9 +27,30 @@ Adding or changing a plugin never needs a rebuild, so macOS never asks again.
 
 ## Install
 
-Needs macOS 13 or later on Apple Silicon, and Xcode or the Swift toolchain.
+Needs macOS 13 or later on Apple Silicon. Pick one of two ways.
+
+### A. Download a release
+
+1. Get `UtilityTray-vX.Y.Z.zip` from the [latest release](https://github.com/agate/utility-tray/releases/latest)
+   and unzip it.
+2. Move `UtilityTray.app` to your Applications folder and open it.
+3. macOS blocks it the first time, because the app is not notarized by Apple (that needs a paid developer
+   account). Allow it once: **System Settings > Privacy & Security**, scroll down, click **Open Anyway**.
+   Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/UtilityTray.app`
+4. Its icon appears in the menu bar. Click it, choose **Get plugins…**, and install the plugins you want.
+5. To start it at every login: **System Settings > General > Login Items**, click **+**, pick Utility Tray.
+
+A zip is built by GitHub Actions from the tagged source (`.github/workflows/release.yml`), so you can check
+what you run. After you update to a newer release, macOS may ask for each permission one more time.
+
+### B. Build it yourself
+
+Needs Xcode or the Swift toolchain. This way also starts the app at login for you and restarts it if it
+crashes.
 
 ```sh
+git clone https://github.com/agate/utility-tray.git
+cd utility-tray
 sh scripts/make-signing-cert.sh   # once: a local signing identity (asks for your login password once)
 sh scripts/bundle.sh              # builds build/UtilityTray.app
 sh scripts/install.sh             # copies it to ~/Applications, starts it now and at every login
@@ -43,6 +64,8 @@ click **Always Allow**, or it asks again on every build.
 
 Without the signing identity, `bundle.sh` signs ad-hoc and warns: then every rebuild is a new program to
 macOS, and it asks for every permission again.
+
+### Permissions
 
 The app declares every privacy permission macOS has, but declaring grants nothing: macOS asks "Allow?" the
 first time a plugin uses one. Denied by mistake? System Settings > Privacy & Security, find Utility Tray,
@@ -188,6 +211,16 @@ To add a plugin for everyone, see `CONTRIBUTING.md`. The design and plans are in
 The website in `site/` is plain HTML and CSS with no build step. Every visible string is written twice, in
 English (`lang="en"`) and Chinese (`lang="zh"`); the drawings in `site/art/` come from `python3 scripts/gen_site_art.py` (the tray icon itself comes from the
 icon generator of the honghao.me site). Never edit those SVG files by hand.
+
+## Releases
+
+Publish a release on GitHub (a tag such as `v0.2.0`) and `.github/workflows/release.yml` builds the app with
+that version, zips it and attaches `UtilityTray-v0.2.0.zip` to the release. Run the workflow by hand to rebuild
+the zip of a release that already exists.
+
+By default the zip is signed ad-hoc. To sign every release with one fixed certificate, so that users keep
+their permissions across updates, the repository owner runs `sh scripts/make-release-cert.sh` once: it stores
+a self-signed certificate in the repository's Actions secrets.
 
 ## License
 

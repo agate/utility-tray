@@ -71,7 +71,7 @@
         </p>
         <div class="cta">
           <a class="btn solid" href="#install">
-            <span lang="en">Install from source</span><span lang="zh">从源码安装</span>
+            <span lang="en">Install</span><span lang="zh">安装</span>
           </a>
           <a class="btn" href="#extend">
             <span lang="en">Write a plugin</span><span lang="zh">写一个插件</span>
@@ -390,13 +390,32 @@ shellcheck plugins/your-id/*.sh</code></pre>
           <h2><span lang="en">Install</span><span lang="zh">安装</span></h2>
           <div class="steps">
             <div>
-              <b><span lang="en">Build from source</span><span lang="zh">从源码构建</span></b>
+              <b><span lang="en">Download a release</span><span lang="zh">下载发布版</span></b>
               <p lang="en">
-                There is no download yet: you build it, so you can read what you run. Needs Xcode or the Swift
-                toolchain.
+                Get <code>UtilityTray-vX.Y.Z.zip</code> from the
+                <a href="https://github.com/agate/utility-tray/releases/latest">latest release</a>, unzip it, and move
+                the app to Applications. The app is not notarized by Apple, so macOS blocks it the first time: open
+                <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. Then click the menu bar
+                icon and choose <b>Get plugins…</b>.
               </p>
               <p lang="zh">
-                目前还没有现成的安装包：需要你自己构建，这样你也能看清自己运行的是什么。需要先装 Xcode 或者 Swift 工具链。
+                从<a href="https://github.com/agate/utility-tray/releases/latest">最新发布</a>下载 <code>UtilityTray-vX.Y.Z.zip</code>，解压，把应用拖进「应用程序」。因为没有做 Apple 公证，第一次打开会被 macOS 拦住：去<b>系统设置 → 隐私与安全性</b>，点<b>仍要打开</b>。然后点菜单栏图标，选 <b>Get plugins…</b>。
+              </p>
+              <p lang="en">
+                Each zip is built by GitHub from the tagged source, so you can check what you run. To start the app at
+                login, add it under <b>System Settings → General → Login Items</b>.
+              </p>
+              <p lang="zh">
+                每个压缩包都是 GitHub 从对应版本的源码自动构建的，你可以核对自己运行的是什么。想让它开机启动，在<b>系统设置 → 通用 → 登录项</b>里把它加进去。
+              </p>
+            </div>
+            <div>
+              <b><span lang="en">Build it yourself</span><span lang="zh">自己构建</span></b>
+              <p lang="en">
+                Needs Xcode or the Swift toolchain. This way also starts the app at login and restarts it after a crash.
+              </p>
+              <p lang="zh">
+                需要先装 Xcode 或者 Swift 工具链。这种方式还会帮你设好开机启动，崩溃后也会自动重启。
               </p>
               <pre><code>git clone https://github.com/agate/utility-tray.git
 cd utility-tray

@@ -21,6 +21,11 @@ value() { /usr/bin/plutil -extract "$1" raw "$PLIST" 2>/dev/null; }
 [ "$(value LSUIElement)" = "true" ] || fail "LSUIElement is not true"
 [ "$(value LSMinimumSystemVersion)" = "13.0" ] || fail "LSMinimumSystemVersion"
 
+# A release build passes its version in; without one the bundle says 0.1.0.
+[ "$(value CFBundleShortVersionString)" = "0.1.0" ] || fail "default version is '$(value CFBundleShortVersionString)'"
+UTILITY_TRAY_VERSION=9.8.7 sh "$HERE/scripts/bundle.sh" >/dev/null 2>&1 || fail "scripts/bundle.sh with a version failed"
+[ "$(value CFBundleShortVersionString)" = "9.8.7" ] || fail "UTILITY_TRAY_VERSION ignored: '$(value CFBundleShortVersionString)'"
+
 for key in NSBluetoothAlwaysUsageDescription NSAppleEventsUsageDescription NSCalendarsUsageDescription \
     NSCalendarsFullAccessUsageDescription NSRemindersUsageDescription NSRemindersFullAccessUsageDescription \
     NSContactsUsageDescription NSCameraUsageDescription NSMicrophoneUsageDescription NSLocationUsageDescription \

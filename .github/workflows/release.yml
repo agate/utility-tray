@@ -1,0 +1,64 @@
+name: Release build
+
+# When a release is published: build UtilityTray.app for that tag, sign it, and attach the zip to the release.
+# Run it by hand (Actions > Release build > Run workflow) to rebuild the zip of a release that already exists.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag of an existing release, such as v0.1.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Unit tests
+        run: swift test
+      - name: Signing identity
+        # With the secrets from scripts/make-release-cert.sh, every release is signed with the same self-signed
+        # certificate, so macOS sees each new version as the same program and keeps the permissions the user
+        # already gave. Without them the build is signed ad-hoc, and macOS asks again after every update.
+        env:
+          P12: ${{ secrets.RELEASE_CERT_P12 }}
+          P12_PASSWORD: ${{ secrets.RELEASE_CERT_PASSWORD }}
+        run: |
+          if [ -z "$P12" ]; then
+            echo "::warning::No RELEASE_CERT_P12 secret: signing ad-hoc."
+            echo "UTILITY_TRAY_SIGN_IDENTITY=-" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          KC="$RUNNER_TEMP/release.keychain-db"
+          KC_PASSWORD=$(openssl rand -hex 16)
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/id.p12"
+          security create-keychain -p "$KC_PASSWORD" "$KC"
+          security set-keychain-settings "$KC"
+          security unlock-keychain -p "$KC_PASSWORD" "$KC"
+          security import "$RUNNER_TEMP/id.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KC_PASSWORD" "$KC" >/dev/null
+          rm "$RUNNER_TEMP/id.p12"
+          HASH=$(security find-certificate -a -Z "$KC" | awk '/SHA-1 hash:/ {print $3; exit}')
+          echo "UTILITY_TRAY_SIGN_KEYCHAIN=$KC" >> "$GITHUB_ENV"
+          echo "UTILITY_TRAY_SIGN_IDENTITY=$HASH" >> "$GITHUB_ENV"
+      - name: Build the app
+        run: |
+          UTILITY_TRAY_VERSION="${TAG#v}" sh scripts/bundle.sh
+          codesign --verify --strict build/UtilityTray.app
+          codesign -dv --verbose=2 build/UtilityTray.app 2>&1 | grep -E 'Authority|Signature|Identifier'
+      - name: Zip and attach to the release
+        run: |
+          ZIP="UtilityTray-$TAG.zip"
+          ditto -c -k --keepParent build/UtilityTray.app "$ZIP"
+          shasum -a 256 "$ZIP" | tee "$ZIP.sha256"
+          gh release upload "$TAG" "$ZIP" "$ZIP.sha256" --clobber

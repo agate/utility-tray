@@ -4,11 +4,13 @@
 # so a rebuild keeps the permissions you already gave; otherwise ad-hoc, which loses them on every rebuild.
 # Automated checks set UTILITY_TRAY_SIGN_IDENTITY=- (ad-hoc, never touches the keychain, so no password
 # prompt) and UTILITY_TRAY_BUILD_DIR to a scratch folder (so the installable build/ copy is left alone).
+# A release build (.github/workflows/release.yml) sets UTILITY_TRAY_VERSION, and signs with the identity
+# UTILITY_TRAY_SIGN_IDENTITY found in the keychain file UTILITY_TRAY_SIGN_KEYCHAIN.
 set -eu
 cd "$(dirname "$0")/.."
 IDENTITY="${UTILITY_TRAY_SIGN_IDENTITY:-Utility Tray Local Signing}"
 OUT="${UTILITY_TRAY_BUILD_DIR:-build}"
-VERSION=0.1.0
+VERSION="${UTILITY_TRAY_VERSION:-0.1.0}"
 BUILD=1
 
 swift build -c release --arch arm64 >&2
@@ -73,6 +75,8 @@ PL
 
 if [ "$IDENTITY" = "-" ]; then
     /usr/bin/codesign --force --sign - "$NEW"
+elif [ -n "${UTILITY_TRAY_SIGN_KEYCHAIN:-}" ]; then
+    /usr/bin/codesign --force --keychain "$UTILITY_TRAY_SIGN_KEYCHAIN" --sign "$IDENTITY" "$NEW"
 elif /usr/bin/security find-identity -v -p codesigning 2>/dev/null | grep -q "\"$IDENTITY\""; then
     /usr/bin/codesign --force --sign "$IDENTITY" "$NEW"
 else
