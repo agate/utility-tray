@@ -1,5 +1,7 @@
 # Utility Tray
 
+Website: https://honghao.me/utility-tray/ (source in `site/`, published by `.github/workflows/site.yml`).
+
 A macOS menu bar app whose menu is made of plugins. Each plugin is a folder with a `plugin.json` and
 scripts; each menu item runs a shell command.
 
@@ -182,3 +184,10 @@ sh checks/test_config_sync.sh        # the config-sync plugin, against temp fold
 ```
 
 To add a plugin for everyone, see `CONTRIBUTING.md`. The design and plans are in `docs/superpowers/`.
+
+The website in `site/` is plain HTML and CSS with no build step. Every visible string is written twice, in
+English (`lang="en"`) and Chinese (`lang="zh"`); its drawing comes from the icon generator of the honghao.me site.
+
+## License
+
+MIT. See `LICENSE`.

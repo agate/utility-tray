@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utility Tray</title>
+    <meta name="description" content="A macOS menu bar app made of plugins: allow a privacy permission once, and every shell command you add to the menu can use it. Write your own plugin or add one for everyone." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap"
+    />
+    <!-- Chinese: LXGW WenKai from jsDelivr. Google Fonts only has the Traditional (TC) build, whose punctuation sits mid-line. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css" />
+    <script>
+      // Same mechanism as honghao.me: ?lang= wins, then the saved choice (shared across honghao.me), then the browser.
+      (function () {
+        var lang = new URLSearchParams(location.search).get('lang');
+        if (lang !== 'en' && lang !== 'zh') {
+          try {
+            lang = localStorage.getItem('lang');
+          } catch (e) {}
+        }
+        if (lang !== 'en' && lang !== 'zh') {
+          lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+        }
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      })();
+    </script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="wrap">
+      <nav class="mono">
+        <a href="./" class="home">Utility Tray</a>
+        <div class="links">
+          <a href="#why" class="hide-sm"><span lang="en">Why</span><span lang="zh">为什么</span></a>
+          <a href="#plugins" class="hide-sm"><span lang="en">Plugins</span><span lang="zh">插件</span></a>
+          <a href="#extend"><span lang="en">Extend</span><span lang="zh">扩展</span></a>
+          <a href="#install" class="hide-sm"><span lang="en">Install</span><span lang="zh">安装</span></a>
+          <a href="https://github.com/agate/utility-tray">GitHub</a>
+          <span class="toggle" role="group" aria-label="Language">
+            <button type="button" data-set-lang="en">EN</button>
+            <button type="button" data-set-lang="zh">中</button>
+          </span>
+        </div>
+      </nav>
+    </header>
+
+    <main class="wrap">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="mono">
+          <span lang="en">macOS menu bar app · made of plugins · free and open source</span>
+          <span lang="zh">macOS 菜单栏小工具 · 由插件组成 · 免费开源</span>
+        </div>
+        <h1 lang="en">Allow it once.<br /><em>Every command in the menu can use it.</em></h1>
+        <h1 lang="zh">权限只批准一次，<br />菜单里的每条命令都能用。</h1>
+        <p class="lede" lang="en">
+          Utility Tray is one small app in your menu bar. Its menu is made of plugins, and a plugin is a folder with a
+          few shell commands. macOS gives its privacy permissions to the app, so a command you add tomorrow already
+          has them — no rebuild, no new prompt.
+        </p>
+        <p class="lede" lang="zh">
+          Utility Tray 是菜单栏里的一个小工具。它的菜单由插件组成，一个插件就是一个文件夹，里面放几条 shell 命令。macOS 把隐私权限给了这个工具，所以你明天新加的命令直接就有权限：不用重新编译，也不会再弹窗问你。
+        </p>
+        <div class="cta">
+          <a class="btn solid" href="#install">
+            <span lang="en">Install from source</span><span lang="zh">从源码安装</span>
+          </a>
+          <a class="btn" href="#extend">
+            <span lang="en">Write a plugin</span><span lang="zh">写一个插件</span>
+          </a>
+          <span class="mono">macOS 13+ · Apple Silicon</span>
+        </div>
+        <figure class="hero-art">
+          <img src="art/tray.svg" width="480" height="390" alt="" />
+          <figcaption class="mono">
+            <span lang="en">Fig. 1 — One tray, many plugins. The green block is running; the dashed slot is waiting for yours.</span>
+            <span lang="zh">图 1 — 一个托盘，很多插件。绿色那块正在运行；虚线的空位在等你的插件。</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- 01 Why -->
+      <section class="sec" id="why">
+        <div class="mono num">01</div>
+        <div>
+          <h2><span lang="en">Why I built it</span><span lang="zh">我为什么做它</span></h2>
+
+          <div class="prose" lang="en">
+            <p>
+              Some days my Bluetooth keyboard will not reconnect. The fix is one command that turns Bluetooth off and
+              on. But I cannot type a command without a keyboard. The mouse still works, so what I need is something to
+              click.
+            </p>
+            <p>
+              On a Mac, that is harder than it sounds. Privacy permissions — Bluetooth, the Dropbox folder, Documents,
+              the calendar — belong to an app, not to a script. A script started in the background has no app behind
+              it, so macOS blocks it, often without telling you.
+            </p>
+            <p>
+              I had already built a small app for one such job, a nightly backup of my config folders. Then I wanted a
+              second one, and a third. So I built the app once, and made everything else a plugin.
+            </p>
+            <p>
+              The app declares every privacy permission macOS has. Declaring grants nothing: macOS still asks you the
+              first time a plugin needs one. After you allow it, it stays allowed, also after you rebuild the app.
+            </p>
+          </div>
+
+          <div class="prose" lang="zh">
+            <p>
+              我的蓝牙键盘有时候就是连不上。解决办法是一条命令：把蓝牙关掉再打开。可是没有键盘，我就打不了命令。鼠标还能用，所以我需要的是一个能点的东西。
+            </p>
+            <p>
+              在 Mac 上，这比听起来要难。隐私权限，比如蓝牙、Dropbox 文件夹、文稿、日历，是给应用的，不是给脚本的。一个在后台启动的脚本背后没有应用，macOS 就会拦住它，而且常常不告诉你。
+            </p>
+            <p>
+              我之前已经为一件这样的事做过一个小应用：每天夜里备份我的配置文件夹。后来我想要第二个、第三个。于是我只把应用做一次，其他的全部做成插件。
+            </p>
+            <p>
+              这个应用声明了 macOS 所有的隐私权限。声明不等于拥有：插件第一次用到某个权限时，macOS 还是会问你。你允许之后，它就一直有效，重新编译应用之后也一样。
+            </p>
+          </div>
+
+          <figure class="menu-fig">
+            <!-- A drawing of the menu, not a screenshot. Menu titles are the app's own English text in both languages. -->
+            <div class="menu" aria-hidden="true">
+              <div><span>Restart Bluetooth</span></div>
+              <hr />
+              <div><span>Config Sync</span><span class="mono">▸</span></div>
+              <div class="sub"><span>Run now</span></div>
+              <div class="sub"><span class="on">✓ Auto: daily at 03:17</span></div>
+              <div class="sub"><span class="mono">Last: today 03:17 · 7 of 7 OK</span></div>
+              <hr />
+              <div><span>Processes</span><span class="mono">▸</span></div>
+              <hr />
+              <div><span>Settings…</span></div>
+              <div><span>Get plugins…</span></div>
+            </div>
+            <figcaption class="mono">
+              <span lang="en">Fig. 2 — The menu. Every line above the last rule comes from a plugin.</span>
+              <span lang="zh">图 2 — 菜单的样子。最后一条横线以上的每一行，都来自某个插件。</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 02 What a plugin can add -->
+      <section class="sec" id="features">
+        <div class="mono num">02</div>
+        <div>
+          <h2><span lang="en">What a plugin can add</span><span lang="zh">一个插件能加什么</span></h2>
+          <div class="grid">
+            <div class="cell">
+              <b><span lang="en">Actions</span><span lang="zh">动作</span></b>
+              <p lang="en">A menu item that runs a command when you click it. It can ask "Are you sure?" first, and the menu shows whether the last run worked.</p>
+              <p lang="zh">一个菜单项，点一下就运行一条命令。它可以先问一句「确定吗？」，菜单上还会显示上一次运行有没有成功。</p>
+            </div>
+            <div class="cell">
+              <b><span lang="en">Jobs</span><span lang="zh">定时任务</span></b>
+              <p lang="en">A command on a schedule: every day at a time, every few hours, or a cron line. Each job has Run now and an Auto switch. A run missed while the Mac slept is caught up once.</p>
+              <p lang="zh">按时间表运行的命令：每天某个时间、每隔几小时，或者写一行 cron。每个任务都有「立即运行」和「自动」开关。Mac 睡眠时错过的那一次，醒来后会补跑一次。</p>
+            </div>
+            <div class="cell">
+              <b><span lang="en">A menu built by a script</span><span lang="zh">脚本生成的菜单</span></b>
+              <p lang="en">The script prints lines, and each line becomes a menu item. The list is rebuilt every time you open it, so it can show live things, like the processes using the most CPU.</p>
+              <p lang="zh">脚本打印几行字，每一行变成一个菜单项。每次打开菜单都会重新生成，所以能显示实时的东西，比如最占 CPU 的进程。</p>
+            </div>
+            <div class="cell">
+              <b><span lang="en">Nothing runs before you read it</span><span lang="zh">你看过之前，什么都不会运行</span></b>
+              <p lang="en">A new or changed plugin stays off. The app shows you what it adds and every file it would run; it starts only after you click Enable.</p>
+              <p lang="zh">新装的或者被改过的插件默认是关着的。应用会给你看它加了什么、会运行哪些文件；你点了「启用」之后它才开始工作。</p>
+            </div>
+            <div class="cell wide">
+              <b><span lang="en">A window for all of it</span><span lang="zh">一个窗口管全部</span></b>
+              <p lang="en">Settings lists your plugins, lets you edit a plugin as a form or as text, shows which permissions macOS has given the app, and keeps the log of every run. You do not have to edit files by hand unless you want to.</p>
+              <p lang="zh">设置窗口里能看到你所有的插件，可以用表单或者文本来编辑一个插件，能看到 macOS 给了应用哪些权限，还保存着每一次运行的日志。除非你愿意，否则不用手动改文件。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 Plugins in the box -->
+      <section class="sec" id="plugins">
+        <div class="mono num">03</div>
+        <div>
+          <h2><span lang="en">Plugins in the catalog</span><span lang="zh">目录里的插件</span></h2>
+          <p class="intro">
+            <span lang="en">These come with the app. Open Get plugins… in the menu to see the list and install one with a click.</span>
+            <span lang="zh">这几个随应用一起提供。在菜单里点 Get plugins…，就能看到列表，点一下即可安装。</span>
+          </p>
+          <div class="rows">
+            <div class="row">
+              <b>Restart Bluetooth</b>
+              <span><span lang="en">Turns Bluetooth off and on, for the day the keyboard will not connect. If the run is cut short, Bluetooth is still switched back on.</span><span lang="zh">把蓝牙关掉再打开，专治键盘连不上。就算运行到一半被打断，蓝牙也会被重新打开。</span></span>
+            </div>
+            <div class="row">
+              <b>Config Sync</b>
+              <span><span lang="en">Backs up the folders in a list you write — to Dropbox, another folder, or a server over ssh — every night and on a click.</span><span lang="zh">按你写的清单备份文件夹：可以备份到 Dropbox、另一个文件夹，或者通过 ssh 备份到服务器。每天夜里自动跑，也可以点一下就跑。</span></span>
+            </div>
+            <div class="row">
+              <b>Processes</b>
+              <span><span lang="en">Lists your processes that use the most CPU and memory. Click one to quit it, after a confirmation.</span><span lang="zh">列出最占 CPU 和内存的进程。点其中一个，确认之后就把它结束掉。</span></span>
+            </div>
+            <div class="row dash">
+              <b><span lang="en">Yours</span><span lang="zh">你的插件</span></b>
+              <span><span lang="en">The next line in this list can be the one you add. See below.</span><span lang="zh">这个列表的下一行，可以是你加的。请往下看。</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 Extend -->
+      <section class="sec" id="extend">
+        <div class="mono num">04</div>
+        <div>
+          <h2><span lang="en">Add your own plugin</span><span lang="zh">加一个你自己的插件</span></h2>
+          <div class="steps">
+            <div>
+              <b><span lang="en">For yourself: one folder, one file</span><span lang="zh">自己用：一个文件夹，一个文件</span></b>
+              <p lang="en">
+                Make a folder in <code>~/.config/utility-tray/plugins/</code> and put a <code>plugin.json</code> in it.
+                The app notices within two seconds and asks you to review it. This one adds a menu item that empties the
+                Trash:
+              </p>
+              <p lang="zh">
+                在 <code>~/.config/utility-tray/plugins/</code> 里建一个文件夹，放一个 <code>plugin.json</code> 进去。应用两秒之内就会发现它，并请你检查。下面这个例子会加一个清空废纸篓的菜单项：
+              </p>
+              <pre><code>{
+  "id": "empty-trash",
+  "name": "Empty Trash",
+  "description": "Empties the Trash after asking.",
+  "author": "you",
+  "version": "1.0.0",
+  "permissions": ["automation"],
+  "actions": [
+    {
+      "title": "Empty Trash",
+      "run": "osascript -e 'tell application \"Finder\" to empty trash'",
+      "confirm": true,
+      "timeout": "30s"
+    }
+  ]
+}</code></pre>
+              <p lang="en">
+                Prefer a form? <b>Settings… → Plugins → +</b> makes the same file for you. For a job, add
+                <code>"jobs"</code> with a <code>"schedule"</code> such as <code>daily 03:17</code>,
+                <code>every 6h</code> or a cron line. For a menu built by a script, add <code>"menu"</code>. The
+                <a href="https://github.com/agate/utility-tray#plugins">README</a> lists every field.
+              </p>
+              <p lang="zh">
+                更喜欢填表？<b>Settings… → Plugins → +</b> 会帮你生成同样的文件。想要定时任务，就加上 <code>"jobs"</code>，并写一个 <code>"schedule"</code>，比如 <code>daily 03:17</code>、<code>every 6h</code>，或者一行 cron。想要脚本生成的菜单，就加上 <code>"menu"</code>。所有字段都列在 <a href="https://github.com/agate/utility-tray#plugins">README</a> 里。
+              </p>
+            </div>
+            <div>
+              <b><span lang="en">For everyone: open a pull request</span><span lang="zh">给大家用：提一个 pull request</span> <span class="mono tag">welcome</span></b>
+              <p lang="en">
+                New plugins are welcome. Once yours is merged, everyone who uses Utility Tray sees it in Get plugins….
+              </p>
+              <p lang="zh">
+                欢迎大家添加新插件。你的插件合并之后，每个用 Utility Tray 的人都能在 Get plugins… 里看到它。
+              </p>
+              <ol class="list" lang="en">
+                <li>Fork <a href="https://github.com/agate/utility-tray">the repository</a> and copy <code>plugins/bluetooth-restart/</code> to <code>plugins/your-id/</code>.</li>
+                <li>Try it for real: copy the folder into your own plugins folder and enable it from the menu.</li>
+                <li>Run the three checks below. The first one also updates the catalog list.</li>
+                <li>Open the pull request. The same checks run again on GitHub.</li>
+              </ol>
+              <ol class="list" lang="zh">
+                <li>Fork <a href="https://github.com/agate/utility-tray">这个仓库</a>，把 <code>plugins/bluetooth-restart/</code> 复制成 <code>plugins/your-id/</code>。</li>
+                <li>先自己真的用一下：把这个文件夹复制到你自己的插件文件夹里，然后在菜单里启用它。</li>
+                <li>运行下面三条检查。第一条还会顺便更新目录列表。</li>
+                <li>提交 pull request。同样的检查会在 GitHub 上再跑一遍。</li>
+              </ol>
+              <pre><code>swift run utility-tray-lint --write
+swift test
+shellcheck plugins/your-id/*.sh</code></pre>
+            </div>
+            <div>
+              <b><span lang="en">The rules a shared plugin follows</span><span lang="zh">公开插件要守的规矩</span></b>
+              <p lang="en">
+                A plugin runs with every permission its user has given the app, so the review is strict. The short
+                version:
+              </p>
+              <p lang="zh">
+                插件运行时，拥有用户给过这个应用的全部权限，所以审核会比较严。简单说：
+              </p>
+              <ol class="list" lang="en">
+                <li>No <code>sudo</code>, and nothing that asks for an administrator password.</li>
+                <li>Say honestly which permissions and which extra commands it needs.</li>
+                <li>No hidden downloads: a script must not fetch code and run it.</li>
+                <li>Small and readable: plain <code>sh</code>, because users read every file before they enable it.</li>
+                <li>Anything that deletes or stops something asks first.</li>
+              </ol>
+              <ol class="list" lang="zh">
+                <li>不用 <code>sudo</code>，也不做任何需要管理员密码的事。</li>
+                <li>如实写明它需要哪些权限、依赖哪些额外的命令。</li>
+                <li>不偷偷下载：脚本不能把代码下载下来再运行。</li>
+                <li>短小、看得懂：用普通的 <code>sh</code>，因为用户在启用之前会把每个文件都看一遍。</li>
+                <li>凡是会删除或者停止什么东西的操作，都要先问一句。</li>
+              </ol>
+              <p lang="en">The full list is in <a href="https://github.com/agate/utility-tray/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+              <p lang="zh">完整的规则在 <a href="https://github.com/agate/utility-tray/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> 里。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 Install -->
+      <section class="sec" id="install">
+        <div class="mono num">05</div>
+        <div>
+          <h2><span lang="en">Install</span><span lang="zh">安装</span></h2>
+          <div class="steps">
+            <div>
+              <b><span lang="en">Build from source</span><span lang="zh">从源码构建</span></b>
+              <p lang="en">
+                There is no download yet: you build it, so you can read what you run. Needs Xcode or the Swift
+                toolchain.
+              </p>
+              <p lang="zh">
+                目前还没有现成的安装包：需要你自己构建，这样你也能看清自己运行的是什么。需要先装 Xcode 或者 Swift 工具链。
+              </p>
+              <pre><code>git clone https://github.com/agate/utility-tray.git
+cd utility-tray
+sh scripts/make-signing-cert.sh   # once
+sh scripts/bundle.sh
+sh scripts/install.sh</code></pre>
+              <p lang="en">
+                The first line after <code>cd</code> makes a signing identity that lives only on your Mac. macOS ties
+                permissions to the signer, so with it, a rebuilt app keeps the permissions you already gave. It asks for
+                your login password once.
+              </p>
+              <p lang="zh">
+                <code>cd</code> 之后的第一条命令，会生成一个只存在于你这台 Mac 上的签名身份。macOS 是按签名者来记权限的，所以有了它，重新构建的应用还保留着你给过的权限。它会问一次你的登录密码。
+              </p>
+            </div>
+          </div>
+          <p class="note mono">
+            <span lang="en">Requires macOS 13 or later on Apple Silicon. Restart Bluetooth also needs blueutil (brew install blueutil).</span>
+            <span lang="zh">需要 macOS 13 以上，Apple 芯片。Restart Bluetooth 插件还需要 blueutil（brew install blueutil）。</span>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap mono">
+      <!-- Home link is relative ("/") so it follows the main domain if it ever changes; the label shows the live host. -->
+      <div class="foot">
+        <a href="/" class="home-link">← <span data-host>honghao.me</span></a> ·
+        <span lang="en">Made by <a href="/">Hong, Hao</a> · MIT License</span>
+        <span lang="zh"><a href="/">Hong, Hao</a> 制作 · MIT 许可</span>
+        · <a href="https://github.com/agate/utility-tray">github.com/agate/utility-tray</a>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var buttons = document.querySelectorAll('[data-set-lang]');
+        function apply(lang) {
+          root.dataset.lang = lang;
+          root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+          buttons.forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b.dataset.setLang === lang));
+          });
+        }
+        apply(root.dataset.lang || 'en');
+        if (location.protocol.indexOf('http') === 0) {
+          document.querySelectorAll('[data-host]').forEach(function (el) {
+            el.textContent = location.host;
+          });
+        }
+        buttons.forEach(function (b) {
+          b.addEventListener('click', function () {
+            apply(b.dataset.setLang);
+            try {
+              localStorage.setItem('lang', b.dataset.setLang);
+            } catch (e) {}
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
