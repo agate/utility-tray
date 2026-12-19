@@ -66,15 +66,63 @@ class Iso:
                 f'role="img" aria-label="{label}" stroke-linejoin="round" stroke-linecap="round">\n  {body}\n</svg>\n')
 
 
-def tray_shell(g, W, D, wall=0.22, rim=0.6):
-    g.box(0, 0, 0, W, D, 0.25)
-    g.box(0, 0, 0.25, W, wall, rim)
-    g.box(0, 0, 0.25, wall, D, rim)
+def glyph(g, kind, cx, y, cz, r, sw=1.3):
+    # a symbol drawn flat on a face that looks toward the lower left (the xz plane at depth y)
+    def P(u, v): return (cx + u * r, y, cz + v * r)
+    def path(pts):
+        for a, b in zip(pts, pts[1:]): g.line(P(*a), P(*b), sw=sw)
+    if kind == "bluetooth":
+        path([(-0.55, 0.5), (0.55, -0.5), (0, -1), (0, 1), (0.55, 0.5), (-0.55, -0.5)])
+    elif kind == "pulse":
+        path([(-1.15, 0), (-0.55, 0), (-0.25, 0.85), (0.2, -0.85), (0.5, 0), (1.15, 0)])
+    elif kind == "sync":
+        for a0 in (20, 200):
+            pts = [(0.85 * math.cos(math.radians(a0 + t)), 0.85 * math.sin(math.radians(a0 + t))) for t in range(0, 141, 10)]
+            path(pts)
+            (ex, ey), ang = pts[-1], math.radians(a0 + 140)
+            tx, ty = -math.sin(ang), math.cos(ang)            # direction of travel at the arrow tip
+            for s in (1, -1):
+                bx = ex - 0.42 * tx + s * 0.3 * math.cos(ang)
+                by = ey - 0.42 * ty + s * 0.3 * math.sin(ang)
+                path([(ex, ey), (bx, by)])
 
+def wrench(g, x0, x1, y, z, fill, floor):
+    # an open-end wrench lying flat (xy plane), its jaw toward x1
+    h = 0.2
+    g.poly([(x0, y - h, z), (x1 - 0.3, y - h, z), (x1 - 0.3, y + h, z), (x0, y + h, z)], fill=fill)
+    g.circle((x0, y, z), 0.42, "xy", fill=fill)
+    g.circle((x0, y, z), 0.17, "xy", fill=floor)
+    g.circle((x1, y, z), 0.56, "xy", fill=fill)
+    g.poly([(x1 + 0.05, y - 0.22, z), (x1 + 0.7, y - 0.22, z), (x1 + 0.7, y + 0.22, z), (x1 + 0.05, y + 0.22, z)], fill=floor, stroke=floor)
+    for s in (-1, 1):
+        g.line((x1 + 0.05, y + s * 0.22, z), (x1 + 0.5, y + s * 0.22, z))
+    g.line((x1 + 0.05, y - 0.22, z), (x1 + 0.05, y + 0.22, z))
 
-def tray_front(g, W, D, wall=0.22, rim=0.6):
-    g.box(W - wall, 0, 0.25, wall, D, rim)
-    g.box(0, D - wall, 0.25, W, wall, rim)
+def cabinet(w=480, h=390, out=2.7, gap=0.0):
+    # Utility Tray: a small parts cabinet. Each drawer is a plugin and carries its own sign; the open drawer
+    # shows what a plugin really is: a tool.
+    g = Iso(11)
+    W, D, H = 5.6, 3.0, 5.5
+    g.box(0, 0, 0, W, D, H)
+    dh = (H - 0.4) / 3
+    def front(y, z, kind):
+        g.poly([(0.25, y, z + 0.1), (W - 0.25, y, z + 0.1), (W - 0.25, y, z + dh - 0.1), (0.25, y, z + dh - 0.1)], fill=TOP)
+        glyph(g, kind, 1.45, y, z + dh / 2, 0.5)
+        g.box(W - 2.3, y, z + dh / 2 - 0.12, 1.3, 0.18, 0.24)       # the pull
+    front(D, 0.2 + 2 * dh, "bluetooth")
+    front(D, 0.2 + dh, "sync")
+    z = 0.2
+    g.poly([(0.25, D, z + 0.1), (W - 0.25, D, z + 0.1), (W - 0.25, D, z + dh - 0.1), (0.25, D, z + dh - 0.1)], fill=RIGHT)
+    Y = D + gap                                                   # gap > 0: the drawer is out, on its way in
+    if gap:
+        for x, zz in [(0.25, z + dh - 0.1), (W - 0.25, z + dh - 0.1), (W - 0.25, z + 0.1)]:
+            g.line((x, D, zz), (x, Y, zz), stroke=GREEN, extra='stroke-dasharray="2 2"')
+    g.box(0.25, Y, z + 0.1, W - 0.5, out, dh - 0.2)
+    zt = z + dh - 0.1
+    g.poly([(0.45, Y + 0.05, zt), (W - 0.45, Y + 0.05, zt), (W - 0.45, Y + out - 0.2, zt), (0.45, Y + out - 0.2, zt)], fill=LEFT)
+    wrench(g, 1.2, W - 1.6, Y + out / 2 - 0.1, zt, GREEN, LEFT)
+    front(Y + out, z, "pulse")
+    return g.svg(w, h, "Utility Tray: an isometric small cabinet of three drawers marked with a Bluetooth sign, sync arrows and a pulse line; the open bottom drawer holds a green wrench")
 
 
 def layers():
@@ -112,20 +160,8 @@ def layers():
 
 
 def drop():
-    g = Iso()
-    W, D, wall = 9.6, 3.4, 0.22
-    tray_shell(g, W, D)
-    slot = (W - 2 * wall) / 4
-    bw, bd = slot - 1.0, D - 2 * wall - 1.2
-    for i in range(3):
-        g.box(wall + i * slot + 0.5, wall + 0.6, 0.25, bw, bd, 1.0)
-    x, y = wall + 3 * slot + 0.5, wall + 0.6
-    g.poly([(x, y, 0.25), (x + bw, y, 0.25), (x + bw, y + bd, 0.25), (x, y + bd, 0.25)], fill="none", extra=DASH)
-    tray_front(g, W, D)
-    for dx, dy in [(0, bd), (bw, bd), (bw, 0)]:
-        g.line((x + dx, y + dy, 1.0), (x + dx, y + dy, 2.3), stroke=GREEN, extra='stroke-dasharray="2 2"')
-    g.box(x, y, 2.3, bw, bd, 1.0, top=GREEN)
-    return g.svg(400, 250, "A tray of plugin blocks with a green block being lowered into the free slot")
+    # a drawer on its way into the cabinet: adding a plugin is sliding one folder in
+    return cabinet(400, 250, gap=1.7)
 
 
 def panel():
@@ -143,6 +179,8 @@ def panel():
 if __name__ == "__main__":
     out = pathlib.Path(__file__).resolve().parent.parent / "site" / "art"
     out.mkdir(parents=True, exist_ok=True)
-    for name, fn in {"layers": layers, "drop": drop, "panel": panel}.items():
+    for name, fn in {"cabinet": cabinet, "layers": layers, "drop": drop, "panel": panel}.items():
         (out / f"{name}.svg").write_text(fn())
         print(f"wrote site/art/{name}.svg")
+    # the favicon is the cabinet again, without a fixed size
+    (out.parent / "favicon.svg").write_text(cabinet().replace(' width="480" height="390"', ""))
