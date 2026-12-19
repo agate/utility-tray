@@ -39,6 +39,7 @@
         <a href="./" class="home">Utility Tray</a>
         <div class="links">
           <a href="#why" class="hide-sm"><span lang="en">Why</span><span lang="zh">为什么</span></a>
+          <a href="#how" class="hide-sm"><span lang="en">How</span><span lang="zh">原理</span></a>
           <a href="#plugins" class="hide-sm"><span lang="en">Plugins</span><span lang="zh">插件</span></a>
           <a href="#extend"><span lang="en">Extend</span><span lang="zh">扩展</span></a>
           <a href="#install" class="hide-sm"><span lang="en">Install</span><span lang="zh">安装</span></a>
@@ -151,12 +152,82 @@
         </div>
       </section>
 
-      <!-- 02 What a plugin can add -->
-      <section class="sec" id="features">
+      <!-- 02 How it works -->
+      <section class="sec" id="how">
         <div class="mono num">02</div>
         <div>
-          <h2><span lang="en">What a plugin can add</span><span lang="zh">一个插件能加什么</span></h2>
+          <h2><span lang="en">How it works: three layers</span><span lang="zh">原理：三层</span></h2>
+          <p class="intro">
+            <span lang="en">The app itself does very little. It is the one program macOS knows, and it keeps the permissions for everything you plug into it.</span>
+            <span lang="zh">这个应用本身做的事很少。它是 macOS 认识的那一个程序，替你插进来的所有东西保管权限。</span>
+          </p>
+          <div class="layers">
+            <img src="art/layers.svg" width="560" height="430" alt="" />
+            <div class="layer-notes">
+              <div>
+                <b><span lang="en">Plugins</span><span lang="zh">插件</span></b>
+                <span><span lang="en">Each block is one plugin. Its dots show which permissions it says it needs: one needs only Bluetooth, one needs two, one needs none. The dashed block is the next one you drop in.</span><span lang="zh">每个方块是一个插件。方块上的圆点表示它声明自己需要哪些权限：有的只要蓝牙，有的要两个，有的一个都不要。虚线方块是你下一个放进来的插件。</span></span>
+              </div>
+              <div>
+                <b>Utility Tray</b>
+                <span><span lang="en">One app with one fixed identity. It holds the keys: every permission you allowed, kept across restarts and rebuilds.</span><span lang="zh">一个应用，一个固定的身份。它拿着钥匙：你批准过的每一项权限都在这里，重启、重新构建之后都还在。</span></span>
+              </div>
+              <div>
+                <b>macOS</b>
+                <span><span lang="en">macOS keeps the locks. It opens one only for an app you allowed, never for a bare script.</span><span lang="zh">macOS 管着锁。它只给你批准过的应用开锁，从不给一个光秃秃的脚本开。</span></span>
+              </div>
+              <div class="legend mono">
+                <span><i class="key k1"></i><span lang="en">Bluetooth</span><span lang="zh">蓝牙</span></span>
+                <span><i class="key k2"></i><span lang="en">Files and folders</span><span lang="zh">文件和文件夹</span></span>
+                <span><i class="key k3"></i><span lang="en">Automation</span><span lang="zh">自动化</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- The same idea as a table: what the Settings window shows. A drawing, not a screenshot. -->
+          <figure class="matrix-fig">
+            <div class="matrix" aria-hidden="true">
+              <div class="mrow mhead mono">
+                <span><span lang="en">Plugin</span><span lang="zh">插件</span></span>
+                <span><span lang="en">On</span><span lang="zh">开关</span></span>
+                <span><span lang="en">Says it needs</span><span lang="zh">声明需要</span></span>
+              </div>
+              <div class="mrow"><span>Restart Bluetooth</span><span><i class="sw on"></i></span><span><i class="key k1"></i></span></div>
+              <div class="mrow"><span>Config Sync</span><span><i class="sw on"></i></span><span><i class="key k2"></i></span></div>
+              <div class="mrow"><span>Processes</span><span><i class="sw on"></i></span><span class="mono"><span lang="en">nothing</span><span lang="zh">不需要</span></span></div>
+              <div class="mrow off"><span>Empty Trash</span><span><i class="sw"></i></span><span><i class="key k3"></i></span></div>
+            </div>
+            <figcaption class="mono">
+              <span lang="en">Fig. 3 — Every plugin has its own switch and its own list of permissions. You see the list before you switch a plugin on. A plugin that is off cannot run anything.</span>
+              <span lang="zh">图 3 — 每个插件都有自己的开关，和自己的一份权限清单。打开一个插件之前，你会先看到这份清单。关着的插件什么都运行不了。</span>
+            </figcaption>
+          </figure>
+          <p class="note mono">
+            <span lang="en">One honest limit: macOS gives a permission to the app as a whole. The per-plugin list is what a plugin declares and what you agree to when you enable it; macOS does not enforce it plugin by plugin.</span>
+            <span lang="zh">如实说明一个限制：macOS 是把权限给整个应用的。每个插件的权限清单，是插件自己的声明，也是你启用它时同意的内容；macOS 不会按插件逐个强制执行。</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- 03 What a plugin can add -->
+      <section class="sec" id="features">
+        <div class="mono num">03</div>
+        <div>
+          <h2><span lang="en">Plug in, switch on, switch off</span><span lang="zh">插上，打开，关掉</span></h2>
+          <!-- The drawings come from scripts/gen_site_art.py, never a screenshot. -->
           <div class="grid">
+            <div class="cell">
+              <div class="shot"><img src="art/drop.svg" width="400" height="250" loading="lazy" alt="" /></div>
+              <b><span lang="en">Drop a folder in</span><span lang="zh">放一个文件夹进来就行</span></b>
+              <p lang="en">A plugin is one folder with one <code>plugin.json</code>. Put it in the plugins folder, or click Install in Get plugins…. The app sees it within two seconds. No rebuild, no restart.</p>
+              <p lang="zh">一个插件就是一个文件夹，里面一个 <code>plugin.json</code>。把它放进插件文件夹，或者在 Get plugins… 里点 Install。应用两秒之内就能看到它。不用重新构建，也不用重启。</p>
+            </div>
+            <div class="cell">
+              <div class="shot"><img src="art/panel.svg" width="400" height="250" loading="lazy" alt="" /></div>
+              <b><span lang="en">A switch for each plugin</span><span lang="zh">每个插件一个开关</span></b>
+              <p lang="en">Switch a plugin off and its menu items and scheduled jobs are gone; switch it on and they are back. Each job also has its own Auto switch, so you can keep a job but stop its schedule.</p>
+              <p lang="zh">把一个插件关掉，它的菜单项和定时任务就都没了；再打开，它们又回来了。每个定时任务还有自己的「自动」开关，所以你可以留着任务，只停掉它的定时。</p>
+            </div>
             <div class="cell">
               <b><span lang="en">Actions</span><span lang="zh">动作</span></b>
               <p lang="en">A menu item that runs a command when you click it. It can ask "Are you sure?" first, and the menu shows whether the last run worked.</p>
@@ -186,9 +257,9 @@
         </div>
       </section>
 
-      <!-- 03 Plugins in the box -->
+      <!-- 04 Plugins in the box -->
       <section class="sec" id="plugins">
-        <div class="mono num">03</div>
+        <div class="mono num">04</div>
         <div>
           <h2><span lang="en">Plugins in the catalog</span><span lang="zh">目录里的插件</span></h2>
           <p class="intro">
@@ -216,9 +287,9 @@
         </div>
       </section>
 
-      <!-- 04 Extend -->
+      <!-- 05 Extend -->
       <section class="sec" id="extend">
-        <div class="mono num">04</div>
+        <div class="mono num">05</div>
         <div>
           <h2><span lang="en">Add your own plugin</span><span lang="zh">加一个你自己的插件</span></h2>
           <div class="steps">
@@ -312,9 +383,9 @@ shellcheck plugins/your-id/*.sh</code></pre>
         </div>
       </section>
 
-      <!-- 05 Install -->
+      <!-- 06 Install -->
       <section class="sec" id="install">
-        <div class="mono num">05</div>
+        <div class="mono num">06</div>
         <div>
           <h2><span lang="en">Install</span><span lang="zh">安装</span></h2>
           <div class="steps">

@@ -186,7 +186,8 @@ sh checks/test_config_sync.sh        # the config-sync plugin, against temp fold
 To add a plugin for everyone, see `CONTRIBUTING.md`. The design and plans are in `docs/superpowers/`.
 
 The website in `site/` is plain HTML and CSS with no build step. Every visible string is written twice, in
-English (`lang="en"`) and Chinese (`lang="zh"`); its drawing comes from the icon generator of the honghao.me site.
+English (`lang="en"`) and Chinese (`lang="zh"`); the drawings in `site/art/` come from `python3 scripts/gen_site_art.py` (the tray icon itself comes from the
+icon generator of the honghao.me site). Never edit those SVG files by hand.
 
 ## License
 

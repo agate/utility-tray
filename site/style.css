@@ -367,6 +367,157 @@ pre code {
   font-size: inherit;
 }
 
+/* Drawings inside a feature cell */
+.shot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  background: #fff;
+}
+
+.shot img {
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+}
+
+/* The three layers: the drawing, with one note per layer beside it */
+.layers {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  border: 1px solid var(--rule);
+  background: #fff;
+  padding: 18px;
+}
+
+.layers img {
+  display: block;
+  margin: 0 auto;
+}
+
+.layer-notes {
+  display: grid;
+  gap: 16px;
+}
+
+.layer-notes b {
+  display: block;
+  font-family: var(--head);
+  font-weight: 400;
+  font-size: 22px;
+}
+
+html[data-lang='zh'] .layer-notes b {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.layer-notes div > span {
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  border-top: 1px dotted var(--faint);
+  padding-top: 12px;
+}
+
+.key {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.key.k1 {
+  background: var(--vermillion);
+}
+
+.key.k2 {
+  background: var(--amber);
+}
+
+.key.k3 {
+  background: var(--green);
+}
+
+/* The plugin table: a switch and a permission list per plugin */
+.matrix-fig {
+  margin: 28px 0 0;
+}
+
+.matrix {
+  max-width: 520px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+
+.mrow {
+  display: grid;
+  grid-template-columns: 1fr 64px 130px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+  border-bottom: 1px dotted var(--faint);
+}
+
+.mrow:last-child {
+  border-bottom: 0;
+}
+
+.mrow.mhead {
+  border-bottom: 1px solid var(--rule);
+}
+
+.mrow.off > span:first-child {
+  color: var(--muted);
+}
+
+.sw {
+  display: inline-block;
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: #f1f1f1;
+  vertical-align: middle;
+}
+
+.sw::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.sw.on {
+  background: var(--green);
+}
+
+.sw.on::after {
+  left: 16px;
+}
+
 /* The menu figure: the app's menu drawn with the page's own lines, not a screenshot. */
 .menu-fig {
   margin: 36px 0 0;
@@ -492,5 +643,13 @@ ol.list li {
   .row {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+
+  .layers {
+    grid-template-columns: 1fr;
+  }
+
+  .mrow {
+    grid-template-columns: 1fr 48px 96px;
   }
 }
