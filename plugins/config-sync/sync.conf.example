@@ -1,0 +1,12 @@
+# Config Sync list: one copy per line, one way, from the source to the destination.
+#   SOURCE   DESTINATION   [exclude=PATTERN]... [delete]
+# ~ is your home. A space inside a path is written "\ ". A server is host:path (over ssh, no password prompts).
+# "delete" removes files at the destination that the source no longer has; without it nothing is deleted.
+# A line that starts with # does nothing. Remove the # from a line below, or write your own.
+
+# ~/.zsh/       ~/Dropbox/Backup/zsh/
+# ~/.ssh/       ~/Dropbox/Backup/ssh/       exclude=agent/s.*
+# ~/.npmrc      ~/Dropbox/Backup/npmrc
+
+# A server:
+# ~/.zsh/       myserver:~/.zsh/

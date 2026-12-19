@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/agate/utility-tray/main/schema/plugin.schema.json",
+  "title": "Utility Tray plugin.json",
+  "description": "For editors and CI. The app's own parser (swift run utility-tray-lint) is the final word: it also checks schedules, that the id equals the folder name, and that job ids are unique.",
+  "type": "object",
+  "required": ["id", "name"],
+  "anyOf": [
+    { "required": ["actions"], "properties": { "actions": { "minItems": 1 } } },
+    { "required": ["jobs"], "properties": { "jobs": { "minItems": 1 } } },
+    { "required": ["menu"] }
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$", "description": "Must equal the folder name." },
+    "name": { "type": "string", "pattern": "\\S" },
+    "description": { "type": "string" },
+    "author": { "type": "string" },
+    "version": { "type": "string" },
+    "icon": { "type": "string", "description": "An SF Symbol name." },
+    "permissions": { "type": "array", "items": { "type": "string" }, "description": "Privacy permissions the plugin expects; shown in review." },
+    "requires": { "type": "array", "items": { "type": "string" }, "description": "Commands that must be on PATH." },
+    "actions": { "type": "array", "items": { "$ref": "#/definitions/action" } },
+    "jobs": { "type": "array", "items": { "$ref": "#/definitions/job" } },
+    "menu": { "$ref": "#/definitions/menu" }
+  },
+  "definitions": {
+    "duration": { "type": "string", "pattern": "^[1-9][0-9]*[smh]$", "description": "30s, 5m, 1h" },
+    "exitCodes": { "type": "array", "items": { "type": "integer" } },
+    "action": {
+      "type": "object",
+      "required": ["title", "run"],
+      "properties": {
+        "title": { "type": "string", "pattern": "\\S" },
+        "run": { "type": "string", "pattern": "\\S", "description": "Run as /bin/zsh -lc <run> in the plugin's folder." },
+        "timeout": { "$ref": "#/definitions/duration" },
+        "confirm": { "type": "boolean" },
+        "terminal": { "type": "boolean" },
+        "okExitCodes": { "$ref": "#/definitions/exitCodes" },
+        "skipExitCodes": { "$ref": "#/definitions/exitCodes" }
+      }
+    },
+    "job": {
+      "type": "object",
+      "required": ["id", "title", "run", "schedule"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+        "title": { "type": "string", "pattern": "\\S" },
+        "run": { "type": "string", "pattern": "\\S" },
+        "schedule": { "type": "string", "pattern": "\\S", "description": "daily HH:MM [HH:MM...], every N(m|h) (5 minutes to 7 days), or a 5-field cron expression." },
+        "timeout": { "$ref": "#/definitions/duration" },
+        "okExitCodes": { "$ref": "#/definitions/exitCodes" },
+        "skipExitCodes": { "$ref": "#/definitions/exitCodes" }
+      }
+    },
+    "menu": {
+      "type": "object",
+      "required": ["run"],
+      "properties": {
+        "run": { "type": "string", "pattern": "\\S" },
+        "refresh": { "type": "string", "pattern": "^(on-open|[1-9][0-9]*[smh])$" }
+      }
+    }
+  }
+}

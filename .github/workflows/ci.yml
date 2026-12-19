@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: swift test
+      - name: Plugins and plugins/index.json
+        run: swift run utility-tray-lint
+      - name: Manifests against the JSON Schema
+        run: pipx run check-jsonschema --schemafile schema/plugin.schema.json plugins/*/plugin.json
+      - name: shellcheck
+        run: |
+          command -v shellcheck >/dev/null || brew install shellcheck
+          shellcheck scripts/*.sh checks/*.sh plugins/*/*.sh
+      - name: Shell checks
+        run: for t in checks/*.sh; do echo "== $t"; sh "$t" || exit 1; done

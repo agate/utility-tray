@@ -1,0 +1,8 @@
+{
+  "id": "processes",
+  "name": "Processes",
+  "description": "Your processes that use the most CPU and memory. Click one to quit it.",
+  "author": "agate",
+  "version": "1.0.0",
+  "menu": { "run": "./menu.sh", "refresh": "on-open" }
+}

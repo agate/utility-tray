@@ -1,0 +1,69 @@
+{
+  "plugins" : [
+    {
+      "author" : "agate",
+      "description" : "Turn Bluetooth off and on, for when the keyboard will not connect.",
+      "files" : [
+        {
+          "path" : "plugin.json"
+        },
+        {
+          "executable" : true,
+          "path" : "restart.sh"
+        }
+      ],
+      "id" : "bluetooth-restart",
+      "name" : "Restart Bluetooth",
+      "permissions" : [
+        "bluetooth"
+      ],
+      "requires" : [
+        "blueutil"
+      ],
+      "version" : "1.0.0"
+    },
+    {
+      "author" : "agate",
+      "description" : "Back up folders you choose (to Dropbox, another folder, or a server over ssh), one way, with rsync. You write the list: one line per copy. It needs the privacy permission of every folder in your list.",
+      "files" : [
+        {
+          "path" : "plugin.json"
+        },
+        {
+          "path" : "sync.conf.example"
+        },
+        {
+          "executable" : true,
+          "path" : "sync.sh"
+        }
+      ],
+      "id" : "config-sync",
+      "name" : "Config Sync",
+      "permissions" : [
+        "dropbox"
+      ],
+      "version" : "2.0.0"
+    },
+    {
+      "author" : "agate",
+      "description" : "Your processes that use the most CPU and memory. Click one to quit it.",
+      "files" : [
+        {
+          "executable" : true,
+          "path" : "menu.sh"
+        },
+        {
+          "path" : "plugin.json"
+        },
+        {
+          "executable" : true,
+          "path" : "quit.sh"
+        }
+      ],
+      "id" : "processes",
+      "name" : "Processes",
+      "version" : "1.0.0"
+    }
+  ],
+  "version" : 1
+}
