@@ -19,11 +19,14 @@ public struct PluginAction: Codable, Equatable {
     public var terminal: Bool?
     public var okExitCodes: [Int32]?
     public var skipExitCodes: [Int32]?
+    /// An SF Symbol name, shown beside the title.
+    public var icon: String?
 
     public static let defaultTimeout: TimeInterval = 60
 
     public init(title: String, run: String, timeout: String? = nil, confirm: Bool? = nil, terminal: Bool? = nil,
-                okExitCodes: [Int32]? = nil, skipExitCodes: [Int32]? = nil) {
+                okExitCodes: [Int32]? = nil, skipExitCodes: [Int32]? = nil, icon: String? = nil) {
+        self.icon = icon
         self.title = title
         self.run = run
         self.timeout = timeout
@@ -49,11 +52,14 @@ public struct PluginJob: Codable, Equatable {
     public var timeout: String?
     public var okExitCodes: [Int32]?
     public var skipExitCodes: [Int32]?
+    /// An SF Symbol name, shown beside the title.
+    public var icon: String?
 
     public static let defaultTimeout: TimeInterval = 1800
 
     public init(id: String, title: String, run: String, schedule: String, timeout: String? = nil,
-                okExitCodes: [Int32]? = nil, skipExitCodes: [Int32]? = nil) {
+                okExitCodes: [Int32]? = nil, skipExitCodes: [Int32]? = nil, icon: String? = nil) {
+        self.icon = icon
         self.id = id
         self.title = title
         self.run = run
@@ -91,6 +97,7 @@ public struct PluginManifest: Codable, Equatable {
     public var description: String?
     public var author: String?
     public var version: String?
+    /// An SF Symbol name, shown on the plugin's item in the menu.
     public var icon: String?
     public var permissions: [String]?
     public var requires: [String]?
@@ -197,10 +204,12 @@ public func parseManifest(_ data: Data, folderName: String) -> Result<PluginMani
     guard isValidId(m.id) else { return .failure(.badId(m.id)) }
     guard m.id == folderName else { return .failure(.idMismatch(id: m.id, folder: folderName)) }
     if blank(m.name) { return .failure(.emptyField("name")) }
+    if m.icon.map(blank) == true { return .failure(.emptyField("icon")) }
     guard !m.actions.isEmpty || !m.jobs.isEmpty || m.menu != nil else { return .failure(.noActions) }
     for (i, a) in m.actions.enumerated() {
         if blank(a.title) { return .failure(.emptyField("actions[\(i)].title")) }
         if blank(a.run) { return .failure(.emptyField("actions[\(i)].run")) }
+        if a.icon.map(blank) == true { return .failure(.emptyField("actions[\(i)].icon")) }
         if let t = a.timeout, parseDuration(t) == nil { return .failure(.badTimeout(action: a.title, value: t)) }
     }
     var seen = Set<String>()
@@ -209,6 +218,7 @@ public func parseManifest(_ data: Data, folderName: String) -> Result<PluginMani
         guard seen.insert(j.id).inserted else { return .failure(.duplicateJob(j.id)) }
         if blank(j.title) { return .failure(.emptyField("jobs[\(i)].title")) }
         if blank(j.run) { return .failure(.emptyField("jobs[\(i)].run")) }
+        if j.icon.map(blank) == true { return .failure(.emptyField("jobs[\(i)].icon")) }
         if parseSchedule(j.schedule) == nil { return .failure(.badSchedule(job: j.title, value: j.schedule)) }
         if let t = j.timeout, parseDuration(t) == nil { return .failure(.badTimeout(action: j.title, value: t)) }
     }

@@ -16,7 +16,7 @@
     "description": { "type": "string" },
     "author": { "type": "string" },
     "version": { "type": "string" },
-    "icon": { "type": "string", "description": "An SF Symbol name." },
+    "icon": { "$ref": "#/definitions/icon" },
     "permissions": { "type": "array", "items": { "type": "string" }, "description": "Privacy permissions the plugin expects; shown in review." },
     "requires": { "type": "array", "items": { "type": "string" }, "description": "Commands that must be on PATH." },
     "actions": { "type": "array", "items": { "$ref": "#/definitions/action" } },
@@ -26,6 +26,7 @@
   "definitions": {
     "duration": { "type": "string", "pattern": "^[1-9][0-9]*[smh]$", "description": "30s, 5m, 1h" },
     "exitCodes": { "type": "array", "items": { "type": "integer" } },
+    "icon": { "type": "string", "pattern": "\\S", "description": "An SF Symbol name, such as keyboard or arrow.triangle.2.circlepath. Shown beside the menu item." },
     "action": {
       "type": "object",
       "required": ["title", "run"],
@@ -36,7 +37,8 @@
         "confirm": { "type": "boolean" },
         "terminal": { "type": "boolean" },
         "okExitCodes": { "$ref": "#/definitions/exitCodes" },
-        "skipExitCodes": { "$ref": "#/definitions/exitCodes" }
+        "skipExitCodes": { "$ref": "#/definitions/exitCodes" },
+        "icon": { "$ref": "#/definitions/icon" }
       }
     },
     "job": {
@@ -49,7 +51,8 @@
         "schedule": { "type": "string", "pattern": "\\S", "description": "daily HH:MM [HH:MM...], every N(m|h) (5 minutes to 7 days), or a 5-field cron expression." },
         "timeout": { "$ref": "#/definitions/duration" },
         "okExitCodes": { "$ref": "#/definitions/exitCodes" },
-        "skipExitCodes": { "$ref": "#/definitions/exitCodes" }
+        "skipExitCodes": { "$ref": "#/definitions/exitCodes" },
+        "icon": { "$ref": "#/definitions/icon" }
       }
     },
     "menu": {

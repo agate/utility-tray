@@ -80,4 +80,55 @@ final class MenuModelTests: XCTestCase {
                            .dynamic(pluginId: "m", title: "Mixed", inline: true),
                        ])])
     }
+
+    private func withIcons(_ p: LoadedPlugin, plugin: String? = nil, actions: [String?] = [], jobs: [String?] = []) -> LoadedPlugin {
+        var m = p.manifest!
+        m.icon = plugin
+        for (i, icon) in actions.enumerated() { m.actions[i].icon = icon }
+        for (i, icon) in jobs.enumerated() { m.jobs[i].icon = icon }
+        return LoadedPlugin(id: p.id, folder: p.folder, manifest: m, error: nil, missing: p.missing)
+    }
+
+    func testSingleActionShowsThePluginIcon() {
+        let p = withIcons(plugin("bt", "Bluetooth", actions: ["Restart Bluetooth"]), plugin: "keyboard")
+        XCTAssertEqual(buildMenu(plugins: [p], enabled: ["bt"]),
+                       [.action(key: "bt#0", title: "Restart Bluetooth", enabled: true, hint: nil, icon: "keyboard")])
+    }
+
+    func testAnActionsOwnIconWinsOverThePluginIcon() {
+        let p = withIcons(plugin("bt", "Bluetooth", actions: ["Restart Bluetooth"]), plugin: "keyboard", actions: ["bolt"])
+        XCTAssertEqual(buildMenu(plugins: [p], enabled: ["bt"]),
+                       [.action(key: "bt#0", title: "Restart Bluetooth", enabled: true, hint: nil, icon: "bolt")])
+    }
+
+    func testSingleJobShowsThePluginIcon() {
+        let p = withIcons(plugin("cs", "Config sync", actions: [], jobs: ["sync"]), plugin: "arrow.triangle.2.circlepath")
+        XCTAssertEqual(buildMenu(plugins: [p], enabled: ["cs"]),
+                       [.job(key: "cs/sync", title: "Sync", enabled: true, icon: "arrow.triangle.2.circlepath")])
+    }
+
+    func testMenuOnlyPluginShowsThePluginIcon() {
+        let p = withIcons(plugin("p", "Processes", actions: [], menu: true), plugin: "waveform.path.ecg")
+        XCTAssertEqual(buildMenu(plugins: [p], enabled: ["p"]),
+                       [.dynamic(pluginId: "p", title: "Processes", inline: false, icon: "waveform.path.ecg")])
+    }
+
+    func testSubmenuShowsThePluginIconAndItemsShowOnlyTheirOwn() {
+        let p = withIcons(plugin("m", "Mixed", actions: ["Open", "Check"], jobs: ["sync"]), plugin: "tray",
+                          actions: ["pencil", nil], jobs: ["clock"])
+        XCTAssertEqual(buildMenu(plugins: [p], enabled: ["m"]),
+                       [.submenu(title: "Mixed", items: [
+                           .action(key: "m#0", title: "Open", enabled: true, hint: nil, icon: "pencil"),
+                           .action(key: "m#1", title: "Check", enabled: true, hint: nil),
+                           .job(key: "m/sync", title: "Sync", enabled: true, icon: "clock"),
+                       ], icon: "tray")])
+    }
+
+    func testNoIconAnywhereMeansNoIcon() {
+        XCTAssertEqual(buildMenu(plugins: [plugin("d", "Dock", actions: ["A", "B"])], enabled: ["d"]),
+                       [.submenu(title: "Dock", items: [
+                           .action(key: "d#0", title: "A", enabled: true, hint: nil, icon: nil),
+                           .action(key: "d#1", title: "B", enabled: true, hint: nil, icon: nil),
+                       ], icon: nil)])
+    }
 }

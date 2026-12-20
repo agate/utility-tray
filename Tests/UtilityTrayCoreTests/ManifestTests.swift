@@ -135,4 +135,31 @@ final class ManifestTests: XCTestCase {
         XCTAssertFalse(text.contains("null"), text)
         XCTAssertEqual(try parseManifest(data, folderName: "a").get(), m)
     }
+
+    func testActionAndJobIconsAreRead() throws {
+        let json = """
+        {"id":"x","name":"X","icon":"tray",
+         "actions":[{"title":"A","run":"true","icon":"pencil"}],
+         "jobs":[{"id":"j","title":"J","run":"true","schedule":"daily 03:17","icon":"clock"}]}
+        """
+        let m = try parseManifest(Data(json.utf8), folderName: "x").get()
+        XCTAssertEqual(m.icon, "tray")
+        XCTAssertEqual(m.actions[0].icon, "pencil")
+        XCTAssertEqual(m.jobs[0].icon, "clock")
+        let again = try parseManifest(encodeManifest(m), folderName: "x").get()
+        XCTAssertEqual(again, m)
+    }
+
+    func testBlankIconIsRejected() {
+        for json in [
+            #"{"id":"x","name":"X","icon":" ","actions":[{"title":"A","run":"true"}]}"#,
+            #"{"id":"x","name":"X","actions":[{"title":"A","run":"true","icon":""}]}"#,
+            #"{"id":"x","name":"X","jobs":[{"id":"j","title":"J","run":"true","schedule":"daily 03:17","icon":""}]}"#,
+        ] {
+            guard case .failure(.emptyField(let f)) = parseManifest(Data(json.utf8), folderName: "x") else {
+                return XCTFail("accepted: \(json)")
+            }
+            XCTAssertTrue(f.hasSuffix("icon"), f)
+        }
+    }
 }

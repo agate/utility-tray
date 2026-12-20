@@ -3,12 +3,13 @@
   "name": "Config Sync",
   "description": "Back up folders you choose (to Dropbox, another folder, or a server over ssh), one way, with rsync. You write the list: one line per copy. It needs the privacy permission of every folder in your list.",
   "author": "agate",
-  "version": "2.0.0",
+  "version": "2.1.0",
+  "icon": "arrow.triangle.2.circlepath",
   "permissions": ["dropbox"],
   "actions": [
-    { "title": "Edit sync list…", "run": "./sync.sh --edit", "timeout": "30s" },
-    { "title": "Check sync list", "run": "./sync.sh --check >&2 && echo 'UTILITY_TRAY_STATUS: the list is OK'", "timeout": "30s" },
-    { "title": "Show sync log", "run": "open -t \"$UTILITY_TRAY_DATA_DIR/sync.log\"", "timeout": "30s" }
+    { "title": "Edit sync list…", "run": "./sync.sh --edit", "timeout": "30s", "icon": "pencil" },
+    { "title": "Check sync list", "run": "./sync.sh --check >&2 && echo 'UTILITY_TRAY_STATUS: the list is OK'", "timeout": "30s", "icon": "checkmark.circle" },
+    { "title": "Show sync log", "run": "open -t \"$UTILITY_TRAY_DATA_DIR/sync.log\"", "timeout": "30s", "icon": "doc.text" }
   ],
   "jobs": [
     {
@@ -17,7 +18,8 @@
       "run": "./sync.sh",
       "schedule": "daily 03:17",
       "timeout": "30m",
-      "skipExitCodes": [2, 3]
+      "skipExitCodes": [2, 3],
+      "icon": "arrow.triangle.2.circlepath"
     }
   ]
 }

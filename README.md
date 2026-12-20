@@ -103,7 +103,7 @@ plugin and add it back, and it is reviewed again.
 | `id` | Lower-case letters, digits and `-`; must equal the folder name |
 | `name` | Shown as the submenu title when the plugin adds more than one item |
 | `description`, `author`, `version` | Shown in review |
-| `icon` | An SF Symbol name; kept for later, not shown yet |
+| `icon` | An [SF Symbol](https://developer.apple.com/sf-symbols/) name such as `keyboard`, shown on the plugin's item in the menu |
 | `permissions` | Which privacy permissions it expects, shown in review (informational) |
 | `requires` | Commands that must be on PATH; a missing one greys out the actions with a hint |
 | `actions` | Menu items |
@@ -123,6 +123,12 @@ Each action:
 | `terminal` | `true`: run it in a Terminal window instead |
 | `okExitCodes` | Exit codes that count as success; default `[0]` |
 | `skipExitCodes` | Exit codes that mean "skipped", not a failure |
+| `icon` | An SF Symbol name for this item; optional |
+
+Icons: a plugin that adds one item shows that item's `icon`, or the plugin's. A plugin that adds several
+shows the plugin's `icon` on its submenu, and each item inside shows only its own. A line printed by a menu
+script takes `sfimage=` instead. The app's own items (Settings…, Show log…, Get plugins…, About, Quit) have
+no icons. `utility-tray-lint` rejects a name that is not an SF Symbol.
 
 A run gets `UTILITY_TRAY=1`, `UTILITY_TRAY_PLUGIN_DIR`, `UTILITY_TRAY_DATA_DIR` (a writable folder of its
 own) and `UTILITY_TRAY_REASON` (`click`, `schedule`, `catch-up`, `retry`, `menu` or `test`). The same action never
@@ -144,7 +150,7 @@ shows as the menu item's tooltip ("Last: ... · ok · Bluetooth is on").
 |---|---|
 | `id` | Lower-case letters, digits and `-`; unique inside the plugin |
 | `title` | The submenu's title |
-| `run`, `okExitCodes`, `skipExitCodes` | As for an action |
+| `run`, `okExitCodes`, `skipExitCodes`, `icon` | As for an action |
 | `schedule` | `daily 03:17`, `daily 09:00 21:00`, `every 30m`, `every 6h` (5 minutes to 7 days), or a 5-field cron expression such as `0 9 * * 1-5` |
 | `timeout` | Default `30m` |
 

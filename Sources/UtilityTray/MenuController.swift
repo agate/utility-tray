@@ -7,6 +7,7 @@ final class MenuController: NSObject {
     var onReview: (String) -> Void = { _ in }
     var onSettings: (SettingsTab) -> Void = { _ in }
     var onQuit: () -> Void = {}
+    var onAbout: () -> Void = {}
 
     /// One lasting submenu per plugin with a menu script, refilled in place when its script finishes
     /// (so it can update while the menu is open).
@@ -28,12 +29,18 @@ final class MenuController: NSObject {
         if !entries.isEmpty { menu.addItem(.separator()) }
         let settings = item("Settings…", #selector(openSettings))
         settings.keyEquivalent = ","
+        // macOS 26 and later give "Settings…" a gear on their own. Only plugins carry icons here.
+        settings.image = nil
         menu.addItem(settings)
         menu.addItem(item("Show log…", #selector(openLog)))
         menu.addItem(item("Get plugins…", #selector(openCatalog)))
         menu.addItem(.separator())
+        let about = item("About Utility Tray", #selector(openAbout))
+        about.image = nil
+        menu.addItem(about)
         let quit = item("Quit Utility Tray", #selector(quit))
         quit.keyEquivalent = "q"
+        quit.image = nil
         menu.addItem(quit)
     }
 
@@ -55,16 +62,19 @@ final class MenuController: NSObject {
     private func add(_ entries: [MenuEntry], to menu: NSMenu) {
         for e in entries {
             switch e {
-            case .action(let key, let title, let enabled, let hint):
+            case .action(let key, let title, let enabled, let hint, let icon):
                 let i = item(title, #selector(action(_:)), enabled: enabled)
+                i.image = Self.symbol(icon)
                 i.representedObject = key
                 i.toolTip = model.lastText(key)
                 if model.running.contains(key) { i.title = title + " (running…)" }
                 menu.addItem(i)
                 addHint(hint, to: menu)
-            case .job(let key, let title, let enabled):
-                menu.addItem(jobItem(key: key, title: title, enabled: enabled))
-            case .dynamic(let pluginId, let title, let inline):
+            case .job(let key, let title, let enabled, let icon):
+                let i = jobItem(key: key, title: title, enabled: enabled)
+                i.image = Self.symbol(icon)
+                menu.addItem(i)
+            case .dynamic(let pluginId, let title, let inline, let icon):
                 if inline {
                     addDynamic(to: menu, pluginId: pluginId)
                 } else {
@@ -73,10 +83,12 @@ final class MenuController: NSObject {
                     fillDynamic(sub, pluginId: pluginId)
                     let i = NSMenuItem(title: title, action: nil, keyEquivalent: "")
                     i.submenu = sub
+                    i.image = Self.symbol(icon)
                     menu.addItem(i)
                 }
-            case .submenu(let title, let items):
+            case .submenu(let title, let items, let icon):
                 let i = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+                i.image = Self.symbol(icon)
                 let sub = NSMenu(title: title)
                 add(items, to: sub)
                 i.submenu = sub
@@ -164,7 +176,7 @@ final class MenuController: NSObject {
             i.target = self
             i.representedObject = DynamicClick(pluginId: pluginId, line: l)
             i.toolTip = l.tooltip
-            if let name = l.sfimage { i.image = NSImage(systemSymbolName: name, accessibilityDescription: nil) }
+            i.image = Self.symbol(l.sfimage)
             if let color = l.color.flatMap(Self.color) {
                 i.attributedTitle = NSAttributedString(string: l.title, attributes: [.foregroundColor: color])
             }
@@ -178,6 +190,11 @@ final class MenuController: NSObject {
             }
             menu.addItem(i)
         }
+    }
+
+    /// The SF Symbol with this name; nil for no name or a name macOS does not know.
+    private static func symbol(_ name: String?) -> NSImage? {
+        name.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
     }
 
     /// "#rrggbb" to a color.
@@ -205,6 +222,7 @@ final class MenuController: NSObject {
     @objc private func openSettings() { onSettings(.plugins) }
     @objc private func openLog() { onSettings(.log) }
     @objc private func openCatalog() { onSettings(.catalog) }
+    @objc private func openAbout() { onAbout() }
     @objc private func quit() { onQuit() }
 }
 

@@ -3,7 +3,7 @@
   "name": "Restart Bluetooth",
   "description": "Turn Bluetooth off and on, for when the keyboard will not connect.",
   "author": "agate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "icon": "keyboard",
   "permissions": ["bluetooth"],
   "requires": ["blueutil"],

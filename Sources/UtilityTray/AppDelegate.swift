@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         controller.onSettings = { [weak self] tab in self?.settings.show(tab) }
         controller.onQuit = { NSApp.terminate(nil) }
+        controller.onAbout = { AboutPanel.show() }
 
         model.confirm = { question, button in
             let alert = NSAlert()
